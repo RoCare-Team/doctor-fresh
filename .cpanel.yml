@@ -1,0 +1,5 @@
+
+---
+deployment:
+  tasks:
+    - /bin/bash -lc 'cd /home/hj3f8m4zmdju/repositories/doctor-fresh && npm ci && npm run build && mkdir -p tmp && touch tmp/restart.txt'
