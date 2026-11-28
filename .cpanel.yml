@@ -1,4 +1,33 @@
+
 ---
+# NODE_ENV must be `production` for the build, and on this host it CANNOT be set
+# from the command line: cPanel's Node.js App wrapper exports its own value over
+# anything a `NODE_ENV=production` prefix sets. Verified - with the prefix,
+# `node -e "console.log(process.env.NODE_ENV)"` still printed "development".
+# It is set in cPanel: Setup Node.js App -> Application mode -> Production.
+#
+# Why it matters: `next build` bakes the production pages runtime into the
+# bundle, while the static-generation workers choose their runtime from the real
+# NODE_ENV at require time. When those disagree, `<Html>` and its context
+# provider come from two different runtime files, and every prerender of /404
+# and /500 dies with "<Html> should not be imported outside of pages/_document"
+# - an error naming a file this project does not have, in a router it does not
+# use.
+#
+# The two thread-pool limits keep the build inside the account's process
+# ceiling. Node sizes its V8 platform pool from the whole machine's core count,
+# not this account's slice, so a worker could fail at startup in
+# uv_thread_create and abort the build with SIGABRT - before running any of our
+# code. `experimental.cpus` in next.config.js caps how many workers Next forks;
+# these cap the threads inside each one. Both are needed.
+#
+# `--include=dev` is belt-and-braces: package.json currently has no
+# devDependencies (the CSS build needs @tailwindcss/postcss and tailwindcss, so
+# they are production dependencies), but a future dev-only package would
+# otherwise be skipped silently under NODE_ENV=production.
+#
+# `.next` is removed first: this directory persists between deploys, and a build
+# should never run on top of another build's output.
 deployment:
   tasks:
-    - /bin/bash -lc 'cd /home/hj3f8m4zmdju/repositories/doctor-fresh && npm ci --include=dev && NODE_ENV=production npm run build && mkdir -p tmp && touch tmp/restart.txt'
+    - /bin/bash -lc 'cd /home/hj3f8m4zmdju/repositories/doctor-fresh && rm -rf .next && npm ci --include=dev && UV_THREADPOOL_SIZE=2 NODE_OPTIONS="--v8-pool-size=2" npm run build && mkdir -p tmp && touch tmp/restart.txt'
