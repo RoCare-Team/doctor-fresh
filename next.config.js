@@ -1,10 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  experimental: {
-    cpus: 1,
-    workerThreads: false,
-  },
   /**
    * The stylesheet is a file of its own, not inlined into each page.
    *
@@ -65,11 +61,12 @@ const nextConfig = {
    * reaches a script, so the environment variable is the way to do it.
    */
   experimental: {
-    cpus:
-      Number(process.env.NEXT_BUILD_WORKERS) ||
-      Number(process.env.npm_package_config_build_workers) ||
-      2,
-  },
+  cpus:
+    Number(process.env.NEXT_BUILD_WORKERS) ||
+    Number(process.env.npm_package_config_build_workers) ||
+    1,
+  workerThreads: false,
+},
 
   images: {
     // AVIF where the browser takes it (a third to half smaller than WebP at
