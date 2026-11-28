@@ -1,6 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  experimental: {
+    cpus: 1,
+    workerThreads: false,
+  },
   /**
    * The stylesheet is a file of its own, not inlined into each page.
    *

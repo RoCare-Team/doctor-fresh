@@ -2,9 +2,6 @@
   "name": "doctorfresh-frontend",
   "version": "1.0.0",
   "private": true,
-  "config": {
-    "build_workers": 1
-  },
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build",
