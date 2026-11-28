@@ -37,6 +37,36 @@ const nextConfig = {
   staticPageGenerationTimeout: 180,
   outputFileTracingRoot: __dirname,
 
+  /**
+   * How many worker processes the build may fork.
+   *
+   * Next sizes its page-data and export pools from `os.cpus().length - 1`,
+   * which on the cPanel host counts the whole machine's cores, not the slice
+   * this account may use. That account limit counts threads, and every worker
+   * is a node process carrying about ten of them, so the pool overshot it and
+   * "Collecting page data" died on `spawn .../node EAGAIN` — a fork the
+   * kernel refused, not a fault in any page.
+   *
+   * Two workers still overlap the waiting on the remote database, which is
+   * where collecting page data spends nearly all of its time.
+   *
+   * The count lives in package.json, as `config.build_workers`, so it sits
+   * beside the build script it governs; npm passes it to every `npm run`
+   * as npm_package_config_build_workers, on Windows as on the host, with no
+   * shell prefix to go wrong. NEXT_BUILD_WORKERS overrides it for one run or
+   * one machine: 1 if the host ever refuses a fork again, higher where there
+   * is room to spare (set it in the Vercel environment if builds there feel
+   * slower). Change it for everyone in package.json, for one machine in that
+   * machine's environment; npm's own `pkg:key` config override no longer
+   * reaches a script, so the environment variable is the way to do it.
+   */
+  experimental: {
+    cpus:
+      Number(process.env.NEXT_BUILD_WORKERS) ||
+      Number(process.env.npm_package_config_build_workers) ||
+      2,
+  },
+
   images: {
     // AVIF where the browser takes it (a third to half smaller than WebP at
     // the same look), WebP otherwise.

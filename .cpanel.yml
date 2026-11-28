@@ -1,5 +1,10 @@
 
 ---
+# NODE_ENV is set for `next build` only, never for the whole task: the host's
+# login shell exports a non-standard value, which leaves React and the bundle
+# in development mode. It must not reach `npm ci`, which would then read it as
+# production and skip devDependencies, and tailwindcss lives there - the CSS
+# build needs it.
 deployment:
   tasks:
-    - /bin/bash -lc 'cd /home/hj3f8m4zmdju/repositories/doctor-fresh && npm ci && npm run build && mkdir -p tmp && touch tmp/restart.txt'
+    - /bin/bash -lc 'cd /home/hj3f8m4zmdju/repositories/doctor-fresh && npm ci && NODE_ENV=production npm run build && mkdir -p tmp && touch tmp/restart.txt'
