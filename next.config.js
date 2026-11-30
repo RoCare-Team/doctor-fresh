@@ -1,3 +1,13 @@
+// Where uploaded pictures are served from, for the image whitelist below.
+// Either naming works: the S3_* names this project documents, or the AWS_*
+// names the CLI and SDK use, which is how the server is already set up.
+// lib/blob.js reads the same pair, and the two must agree or next/image
+// refuses to optimise an uploaded photo.
+const pick = (...names) => names.map((n) => process.env[n]).find(Boolean) || '';
+const mediaBase = pick('S3_PUBLIC_BASE_URL', 'AWS_PUBLIC_BASE_URL');
+const mediaBucket = pick('S3_BUCKET', 'AWS_BUCKET_NAME');
+const mediaRegion = pick('S3_REGION', 'AWS_REGION') || 'ap-south-1';
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -96,7 +106,20 @@ const nextConfig = {
     remotePatterns: [
       { protocol: 'https', hostname: 'www.doctorfresh.in' },
       { protocol: 'https', hostname: 'doctorfresh.in' },
-      // Photos uploaded from the admin, stored in Vercel Blob.
+      // Photos uploaded from the admin, stored in S3. The host follows the
+      // bucket, so it is read from the same variables lib/blob.js uses: the
+      // CloudFront or custom domain when there is one, the bucket endpoint
+      // otherwise. A pattern is only added when its variable is set, because
+      // an entry with an empty hostname matches nothing useful and hides the
+      // real mistake.
+      ...(mediaBase
+        ? [{ protocol: 'https', hostname: new URL(mediaBase).hostname }]
+        : []),
+      ...(mediaBucket
+        ? [{ protocol: 'https', hostname: `${mediaBucket}.s3.${mediaRegion}.amazonaws.com` }]
+        : []),
+      // Kept until the last Vercel Blob address has been rewritten out of the
+      // stored HTML; see scripts/rewrite-media-urls.mjs. Safe to delete after.
       { protocol: 'https', hostname: '*.public.blob.vercel-storage.com' },
       // The service catalogue's own pictures.
       { protocol: 'https', hostname: 'www.waterpurifierservicecenter.in' },

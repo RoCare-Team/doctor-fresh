@@ -2,9 +2,10 @@
 
 // Uploads a picture or video from the admin and returns its address.
 //
-// With Vercel Blob available the file goes straight from the browser to Blob
-// (no size limit from our server — videos can be hundreds of MB). Without it
-// (a local or non-Vercel server) small files go through /api/admin/uploads.
+// With the S3 bucket configured the file goes straight from the browser to
+// S3, signed for one upload by /api/admin/blob-upload (no size limit from our
+// server — videos can be hundreds of MB). Without a bucket, small files go
+// through /api/admin/uploads and land in public/uploads.
 //
 // Every picture is stored as WebP: it is converted here in the browser before
 // a direct upload, and by the server (sharp) when it goes through our route.
@@ -28,7 +29,8 @@ const safeName = (name) => String(name || 'file')
 // Big enough for a full-width banner, small enough to load fast.
 const MAX_EDGE = 2000;
 const QUALITY = 0.85;
-// Vercel refuses a request to our own routes above 4.5 MB.
+// Above this a file goes straight to S3 rather than through our own route,
+// which would otherwise buffer it in the Node process.
 const ROUTE_LIMIT = 4 * 1024 * 1024;
 
 const webpName = (name) => `${String(name || 'image').replace(/\.[a-z0-9]+$/i, '')}.webp`;
@@ -55,6 +57,33 @@ async function toWebp(file) {
   } catch {
     return null;
   }
+}
+
+/**
+ * Sends the file to S3 with the one-file permission the server signed.
+ *
+ * XMLHttpRequest rather than fetch, because only it reports upload progress,
+ * and a 200 MB video needs a progress bar. S3 checks the signature against
+ * the headers it signed, so these two must be sent and nothing else.
+ */
+function putSigned({ uploadUrl, cacheControl }, file, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('PUT', uploadUrl, true);
+    xhr.setRequestHeader('Content-Type', file.type);
+    if (cacheControl) xhr.setRequestHeader('Cache-Control', cacheControl);
+    if (onProgress) {
+      xhr.upload.onprogress = (e) => {
+        if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100));
+      };
+    }
+    xhr.onload = () => (xhr.status >= 200 && xhr.status < 300
+      ? resolve()
+      : reject(new Error(`The file store refused the upload (${xhr.status}).`)));
+    xhr.onerror = () => reject(new Error('The upload could not reach the file store.'));
+    xhr.ontimeout = () => reject(new Error('The upload timed out.'));
+    xhr.send(file);
+  });
 }
 
 async function viaServer(file) {
@@ -91,15 +120,21 @@ export async function uploadMedia(file, { folder, onProgress } = {}) {
   }
 
   if (direct) {
-    const { upload: put } = await import('@vercel/blob/client');
-    const result = await put(`uploads/${dir}/${Date.now()}-${safeName(upload.name)}`, upload, {
-      access: 'public',
-      handleUploadUrl: '/api/admin/blob-upload',
-      clientPayload: isVideo ? 'video' : 'image',
-      multipart: upload.size > 20 * 1024 * 1024,
-      onUploadProgress: onProgress ? (e) => onProgress(Math.round(e.percentage)) : undefined,
+    const res = await fetch('/api/admin/blob-upload', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        pathname: `uploads/${dir}/${Date.now()}-${safeName(upload.name)}`,
+        contentType: upload.type,
+        size: upload.size,
+        kind: isVideo ? 'video' : 'image',
+      }),
     });
-    return result.url;
+    const permit = await res.json().catch(() => ({}));
+    if (!res.ok || !permit.ok) throw new Error(permit.error || 'Upload could not start.');
+    await putSigned(permit, upload, onProgress);
+    // The address the server chose, which already carries the random suffix.
+    return permit.url;
   }
 
   return viaServer(upload);
