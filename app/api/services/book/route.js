@@ -76,6 +76,7 @@ export async function POST(request) {
 
   // The office hears about every visit as it is booked, paid or not.
   after(() => notifyTeam({
+    kind: 'enquiry',
     what: `Service booking ${saved.ref}`,
     name,
     mobile,

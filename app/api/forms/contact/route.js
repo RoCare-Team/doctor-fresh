@@ -63,6 +63,7 @@ export async function POST(request) {
   }));
 
   after(() => notifyTeam({
+    kind: 'enquiry',
     what: 'Contact form',
     name,
     mobile,

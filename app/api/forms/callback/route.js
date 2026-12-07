@@ -35,6 +35,7 @@ export async function POST(request) {
 
   // Sent after the reply is on its way: the visitor waits on nothing.
   after(() => notifyTeam({
+    kind: 'enquiry',
     what: 'Call back request',
     name,
     mobile,

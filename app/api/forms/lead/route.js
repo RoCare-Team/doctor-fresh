@@ -89,6 +89,7 @@ export async function POST(request) {
   }
 
   after(() => notifyTeam({
+    kind: 'enquiry',
     what: 'Website enquiry',
     name,
     mobile,
