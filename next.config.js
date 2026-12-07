@@ -1,3 +1,13 @@
+// Where uploaded pictures are served from, for the image whitelist below.
+// Either naming works: the S3_* names this project documents, or the AWS_*
+// names the CLI and SDK use, which is how the server is already set up.
+// lib/blob.js reads the same pair, and the two must agree or next/image
+// refuses to optimise an uploaded photo.
+const pick = (...names) => names.map((n) => process.env[n]).find(Boolean) || '';
+const mediaBase = pick('S3_PUBLIC_BASE_URL', 'AWS_PUBLIC_BASE_URL');
+const mediaBucket = pick('S3_BUCKET', 'AWS_BUCKET_NAME');
+const mediaRegion = pick('S3_REGION', 'AWS_REGION') || 'ap-south-1';
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -37,6 +47,37 @@ const nextConfig = {
   staticPageGenerationTimeout: 180,
   outputFileTracingRoot: __dirname,
 
+  /**
+   * How many worker processes the build may fork.
+   *
+   * Next sizes its page-data and export pools from `os.cpus().length - 1`,
+   * which on the cPanel host counts the whole machine's cores, not the slice
+   * this account may use. That account limit counts threads, and every worker
+   * is a node process carrying about ten of them, so the pool overshot it and
+   * "Collecting page data" died on `spawn .../node EAGAIN` — a fork the
+   * kernel refused, not a fault in any page.
+   *
+   * Two workers still overlap the waiting on the remote database, which is
+   * where collecting page data spends nearly all of its time.
+   *
+   * The count lives in package.json, as `config.build_workers`, so it sits
+   * beside the build script it governs; npm passes it to every `npm run`
+   * as npm_package_config_build_workers, on Windows as on the host, with no
+   * shell prefix to go wrong. NEXT_BUILD_WORKERS overrides it for one run or
+   * one machine: 1 if the host ever refuses a fork again, higher where there
+   * is room to spare (set it in the Vercel environment if builds there feel
+   * slower). Change it for everyone in package.json, for one machine in that
+   * machine's environment; npm's own `pkg:key` config override no longer
+   * reaches a script, so the environment variable is the way to do it.
+   */
+  experimental: {
+  cpus:
+    Number(process.env.NEXT_BUILD_WORKERS) ||
+    Number(process.env.npm_package_config_build_workers) ||
+    1,
+  workerThreads: false,
+},
+
   images: {
     // AVIF where the browser takes it (a third to half smaller than WebP at
     // the same look), WebP otherwise.
@@ -65,7 +106,20 @@ const nextConfig = {
     remotePatterns: [
       { protocol: 'https', hostname: 'www.doctorfresh.in' },
       { protocol: 'https', hostname: 'doctorfresh.in' },
-      // Photos uploaded from the admin, stored in Vercel Blob.
+      // Photos uploaded from the admin, stored in S3. The host follows the
+      // bucket, so it is read from the same variables lib/blob.js uses: the
+      // CloudFront or custom domain when there is one, the bucket endpoint
+      // otherwise. A pattern is only added when its variable is set, because
+      // an entry with an empty hostname matches nothing useful and hides the
+      // real mistake.
+      ...(mediaBase
+        ? [{ protocol: 'https', hostname: new URL(mediaBase).hostname }]
+        : []),
+      ...(mediaBucket
+        ? [{ protocol: 'https', hostname: `${mediaBucket}.s3.${mediaRegion}.amazonaws.com` }]
+        : []),
+      // Kept until the last Vercel Blob address has been rewritten out of the
+      // stored HTML; see scripts/rewrite-media-urls.mjs. Safe to delete after.
       { protocol: 'https', hostname: '*.public.blob.vercel-storage.com' },
       // The service catalogue's own pictures.
       { protocol: 'https', hostname: 'www.waterpurifierservicecenter.in' },
