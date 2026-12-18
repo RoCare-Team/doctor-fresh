@@ -31,6 +31,16 @@ export const viewport = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className={inter.variable}>
+      <head>
+        {/* Google tag (GTM container GTM-TR7S99KV). Once per page — this is
+            the root layout, so every page gets it, and only here. */}
+        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TR7S99KV" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: "window.dataLayer = window.dataLayer || [];\nfunction gtag(){dataLayer.push(arguments);}\ngtag('js', new Date());",
+          }}
+        />
+      </head>
       <body>{children}</body>
     </html>
   );
