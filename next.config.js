@@ -3,7 +3,7 @@
 // names the CLI and SDK use, which is how the server is already set up.
 // lib/blob.js reads the same pair, and the two must agree or next/image
 // refuses to optimise an uploaded photo.
-const pick = (...names) => names.map((n) => process.env[n]).find(Boolean) || '';
+const pick = (...names) => names.map((n) => process.env[n]?.trim()).find(Boolean) || '';
 const mediaBase = pick('S3_PUBLIC_BASE_URL', 'AWS_PUBLIC_BASE_URL');
 const mediaBucket = pick('S3_BUCKET', 'AWS_BUCKET_NAME');
 const mediaRegion = pick('S3_REGION', 'AWS_REGION') || 'ap-south-1';
