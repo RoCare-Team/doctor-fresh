@@ -135,7 +135,7 @@ export default async function BottlePage({ showSampleReviews = false }) {
 
   // The catalogue fills in a stand-in rating for products nobody has rated.
   // That is never shown here: the score is either counted from customers or,
-  // in the labelled design preview, worked out from the sample reviews.
+  // in the private design preview, worked out from the sample reviews.
   let rating = null;
   let reviewCount = 0;
   if (showSampleReviews) {
@@ -185,12 +185,6 @@ export default async function BottlePage({ showSampleReviews = false }) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-
-      {showSampleReviews ? (
-        <p className="bg-[#fff1e8] px-4 py-2 text-center text-[13.5px] font-medium text-[#9a3412]">
-          Design preview: the rating and reviews on this page are samples, not real customers.
-        </p>
-      ) : null}
 
       <div className="df-container py-4 pb-24 md:py-8 lg:pb-10">
         <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1 text-[13px] text-ink-400">
