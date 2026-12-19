@@ -2,7 +2,7 @@
 
 import Link from '@/components/common/NavLink'; // no prefetch until hovered
 import { ShoppingCart } from 'lucide-react';
-import { useCart } from '@/components/cart/CartProvider';
+import { useCart, lineKey } from '@/components/cart/CartProvider';
 import SafeImage from '@/components/common/SafeImage';
 import Button from '@/components/common/Button';
 import { formatPrice } from '@/lib/utils';
@@ -30,7 +30,7 @@ export default function CartSummaryCard() {
         <>
           <ul className="mt-4 space-y-3">
             {items.map((i) => (
-              <li key={i.id} className="flex gap-3">
+              <li key={lineKey(i)} className="flex gap-3">
                 <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded border border-line">
                   <SafeImage src={i.image} fill sizes="48px" className="object-contain p-1" iconSize={16} />
                 </div>

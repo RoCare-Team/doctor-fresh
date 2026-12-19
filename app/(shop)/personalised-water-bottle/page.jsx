@@ -7,12 +7,12 @@ export const revalidate = 86400;
 export async function generateMetadata() {
   const product = await getProductById(PRODUCT_ID);
   return metaFor({
-    title: product ? `${product.name} – Alkaline Water On The Go` : 'Alkaline Water Bottle',
+    title: 'Alkaline Mineral Glass Water Bottle 500 ml',
     description:
-      'Doctor Fresh glass alkaline water bottle with a carbon + alkaline mineral filter. 500 ml, BPA free, NSF certified, free shipping across India.',
+      'Turn RO water into mineral-rich alkaline water. 500 ml BPA-free glass bottle with a built-in filter, NSF certified. Free delivery and COD across India.',
     path: PATH,
     image: product?.images?.[0],
-    keywords: 'alkaline water bottle, mineral water bottle, glass water bottle, antioxidant water bottle, Doctor Fresh',
+    keywords: 'alkaline water bottle, mineral water bottle, glass water bottle, Doctor Fresh',
   });
 }
 

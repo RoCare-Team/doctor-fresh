@@ -62,11 +62,17 @@ function migrate() {
   }
 }
 
+/**
+ * What makes a line its own: the product, plus the colour where one is chosen,
+ * so a blue and a black bottle sit side by side instead of being one line.
+ */
+export const lineKey = (item) => (item.colour ? `${item.id}:${item.colour}` : String(item.id));
+
 /** Two carts as one, adding up the quantity of anything in both. */
 function mergeItems(base, extra) {
   const merged = base.map((item) => ({ ...item }));
   for (const item of extra) {
-    const found = merged.find((i) => i.id === item.id);
+    const found = merged.find((i) => lineKey(i) === lineKey(item));
     if (found) {
       found.qty = Math.min(found.qty + item.qty, found.maxQty || item.maxQty || 99);
     } else {
@@ -141,9 +147,9 @@ export function CartProvider({ children }) {
       mrpTotal,
       savings: Math.max(0, mrpTotal - subtotal),
 
-      /** Whether a product is already in the basket. */
-      has(id) {
-        return items.some((i) => String(i.id) === String(id));
+      /** Whether a product, in its chosen colour, is already in the basket. */
+      has(product) {
+        return items.some((i) => lineKey(i) === lineKey(product));
       },
 
       /**
@@ -153,12 +159,13 @@ export function CartProvider({ children }) {
        */
       add(product, qty = 1) {
         setItems((current) => {
-          if (current.some((i) => String(i.id) === String(product.id))) return current;
+          if (current.some((i) => lineKey(i) === lineKey(product))) return current;
           return [
             ...current,
             {
               id: product.id,
-              name: product.name,
+              name: product.colour ? `${product.name} – ${product.colour}` : product.name,
+              ...(product.colour ? { colour: product.colour } : {}),
               slug: product.slug,
               url: product.url,
               image: product.images && product.images[0],
@@ -172,14 +179,14 @@ export function CartProvider({ children }) {
         });
       },
 
-      setQty(id, qty) {
+      setQty(key, qty) {
         setItems((current) =>
-          current.map((i) => (i.id === id ? { ...i, qty: Math.max(1, Math.min(qty, i.maxQty || 99)) } : i)),
+          current.map((i) => (lineKey(i) === key ? { ...i, qty: Math.max(1, Math.min(qty, i.maxQty || 99)) } : i)),
         );
       },
 
-      remove(id) {
-        setItems((current) => current.filter((i) => i.id !== id));
+      remove(key) {
+        setItems((current) => current.filter((i) => lineKey(i) !== key));
       },
 
       clear() {

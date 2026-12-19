@@ -11,8 +11,9 @@ import Button from '@/components/common/Button';
 /**
  * layout="card"   – compact pair of buttons used on product cards
  * layout="detail" – quantity stepper + Add to Cart + Buy Now on the product page
+ * `strongBuy`     – solid Buy Now, so one button clearly leads
  */
-export default function AddToCartButtons({ product, layout = 'card' }) {
+export default function AddToCartButtons({ product, layout = 'card', strongBuy = false }) {
   const { add, has } = useCart();
   const router = useRouter();
   const [qty, setQty] = useState(1);
@@ -22,7 +23,7 @@ export default function AddToCartButtons({ product, layout = 'card' }) {
   const max = product.maxQty || 99;
   // Read from the basket itself, not a timer: once a product is in, the button
   // says so on every card and page until it is taken out on the cart page.
-  const added = has(product.id);
+  const added = has(product);
 
   function handleAdd() {
     // A second tap opens the basket rather than adding the product again.
@@ -151,7 +152,11 @@ export default function AddToCartButtons({ product, layout = 'card' }) {
       <button
         type="button"
         onClick={handleBuyNow}
-        className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border-[1.5px] border-primary-200 bg-primary-50 text-[15px] font-semibold text-primary-700 transition-all hover:border-brand-600 hover:bg-brand-600 hover:text-white active:scale-[0.98]"
+        className={`inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl text-[15px] font-semibold transition-all active:scale-[0.98] ${
+          strongBuy
+            ? 'bg-[#c2410c] text-white hover:bg-[#9a3412] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700'
+            : 'border-[1.5px] border-primary-200 bg-primary-50 text-primary-700 hover:border-brand-600 hover:bg-brand-600 hover:text-white'
+        }`}
       >
         <Zap size={18} aria-hidden="true" />
         Buy Now

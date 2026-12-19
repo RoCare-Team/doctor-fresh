@@ -32,7 +32,7 @@ export default function ContactDock({ brand }) {
     <div
       // Above the product page's own buy bar on a phone, out of its way on a
       // laptop. Below the header's z-50 so a menu still opens over it.
-      className="fixed bottom-20 right-3 z-40 flex flex-col gap-2.5 sm:bottom-6 sm:right-5 lg:bottom-7"
+      className="contact-dock fixed bottom-20 right-3 z-40 flex flex-col gap-2.5 sm:bottom-6 sm:right-5 lg:bottom-7"
     >
       {wa ? (
         <a

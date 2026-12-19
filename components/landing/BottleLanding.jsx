@@ -2,18 +2,16 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import { Star, Truck, ShieldCheck, Phone, Play, MapPinned, Lock } from 'lucide-react';
+import { Star, Truck, ShieldCheck, Phone, Play, MapPinned, Lock, MessageCircle } from 'lucide-react';
 import AddToCartButtons from '@/components/products/AddToCartButtons';
 import DeliveryCheck from '@/components/products/DeliveryCheck';
+import MobileBuyBar from '@/components/products/MobileBuyBar';
+import { BOTTLE } from '@/data/bottle';
 import { formatPrice, imageUrl } from '@/lib/utils';
 
 const PHONE = '9311587716';
 
-/** The two colours the catalogue photographs; `image` indexes product.images. */
-const COLOURS = [
-  { id: 'blue', name: 'Ocean Blue', swatch: '#2f8fe0', image: 0 },
-  { id: 'black', name: 'Midnight Black', swatch: '#1b1d1f', image: 1 },
-];
+const COLOURS = BOTTLE.colours;
 
 function Stars({ value, size = 16 }) {
   return (
@@ -26,14 +24,15 @@ function Stars({ value, size = 16 }) {
 }
 
 /** Gallery and buy box for the bottle landing page. */
-export default function BottleLanding({ product }) {
+export default function BottleLanding({ product, whatsapp }) {
   const [colour, setColour] = useState(COLOURS[0]);
   // What fills the big frame: a colour photo, another image, or the video.
   const [media, setMedia] = useState({ type: 'colour' });
 
   const images = product.images.map(imageUrl);
   const extraImages = images.slice(2); // the features infographic, and any added later
-  const discount = product.mrp > product.price ? Math.round(((product.mrp - product.price) / product.mrp) * 100) : 0;
+  // What goes in the basket: this bottle, in the colour on screen.
+  const chosen = { ...product, colour: colour.name, images: [product.images[colour.image]] };
 
   function pickColour(c) {
     setColour(c);
@@ -69,11 +68,6 @@ export default function BottleLanding({ product }) {
                 sizes="(min-width: 1024px) 50vw, 100vw"
                 className="object-contain"
               />
-              {discount ? (
-                <span className="absolute left-4 top-4 rounded-full bg-success px-3 py-1 text-[13px] font-semibold text-white">
-                  {discount}% OFF
-                </span>
-              ) : null}
             </>
           )}
         </div>
@@ -103,13 +97,13 @@ export default function BottleLanding({ product }) {
       </div>
 
       {/* ------------------------------------------------------------ buy box */}
-      <div className="min-w-0">
+      <div className="min-w-0 lg:pr-8">
         <p className="text-[13px] font-semibold uppercase tracking-wider text-primary-700">Doctor Fresh</p>
         <h1 className="mt-1 text-[26px] font-bold leading-tight tracking-tight text-ink-900 md:text-[34px]">
           {product.name}
         </h1>
         <p className="mt-1.5 text-[15.5px] text-ink-500">
-          Glass alkaline water bottle, 500 ml, with a carbon + alkaline mineral filter — healthy alkaline water wherever you go.
+          {BOTTLE.tagline}
         </p>
 
         <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -132,7 +126,7 @@ export default function BottleLanding({ product }) {
           {product.mrp > product.price ? (
             <>
               <span className="text-[17px] text-ink-400 line-through">{formatPrice(product.mrp)}</span>
-              <span className="rounded-md bg-[#e3f5ea] px-2 py-0.5 text-[14px] font-semibold text-success">
+              <span className="rounded-md bg-[#fff1e8] px-2 py-0.5 text-[14px] font-semibold text-[#c2410c]">
                 Save {formatPrice(product.mrp - product.price)}
               </span>
             </>
@@ -162,18 +156,28 @@ export default function BottleLanding({ product }) {
         </fieldset>
 
         <div id="buy-actions" className="mt-6">
-          <AddToCartButtons product={product} layout="detail" />
+          <AddToCartButtons product={chosen} layout="detail" strongBuy />
         </div>
 
         <div className="mt-4">
-          <DeliveryCheck />
+          <DeliveryCheck installation={false} />
         </div>
 
+        {whatsapp ? (
+          <a
+            href={`${whatsapp}?text=${encodeURIComponent(`Hi, I have a question about the ${BOTTLE.name}.`)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 flex items-center justify-center gap-2 rounded-xl border border-line px-4 py-3 text-[14px] font-medium text-ink-700 transition-colors hover:border-line-strong hover:text-primary-700"
+          >
+            <MessageCircle size={16} aria-hidden="true" /> Questions? Chat with a water expert on WhatsApp
+          </a>
+        ) : null}
         <a
           href={`tel:${PHONE}`}
           className="mt-3 flex items-center justify-center gap-2 rounded-xl border border-line px-4 py-3 text-[14px] font-medium text-ink-700 transition-colors hover:border-line-strong hover:text-primary-700"
         >
-          <Phone size={16} aria-hidden="true" /> Questions? Call a water expert on {PHONE}
+          <Phone size={16} aria-hidden="true" /> Or call {PHONE}
         </a>
 
         <ul className="mt-6 grid grid-cols-2 gap-3 border-t border-line pt-5 sm:grid-cols-4">
@@ -192,6 +196,8 @@ export default function BottleLanding({ product }) {
           ))}
         </ul>
       </div>
+
+      <MobileBuyBar product={chosen} strongBuy />
     </div>
   );
 }

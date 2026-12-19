@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from '@/components/common/NavLink'; // no prefetch until hovered
 import { useRouter } from 'next/navigation';
 import { Minus, Plus, Trash2, ShoppingBag } from 'lucide-react';
-import { useCart } from './CartProvider';
+import { useCart, lineKey } from './CartProvider';
 import Button from '@/components/common/Button';
 import SafeImage from '@/components/common/SafeImage';
 import SignInPrompt from '@/components/auth/SignInPrompt';
@@ -49,7 +49,7 @@ export default function CartView() {
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8">
       <div className="space-y-3">
         {items.map((item) => (
-          <article key={item.id} className="df-card overflow-hidden">
+          <article key={lineKey(item)} className="df-card overflow-hidden">
           <div className="flex gap-4 p-4">
             <Link href={item.url} className="relative h-20 w-20 shrink-0 overflow-hidden rounded border border-line sm:h-24 sm:w-24">
               <SafeImage
@@ -79,7 +79,7 @@ export default function CartView() {
                 <div className="inline-flex h-9 items-center rounded-md border border-line-strong">
                   <button
                     type="button"
-                    onClick={() => setQty(item.id, item.qty - 1)}
+                    onClick={() => setQty(lineKey(item), item.qty - 1)}
                     aria-label={`Decrease quantity of ${item.name}`}
                     className="flex h-full w-9 items-center justify-center text-ink-500 transition-colors hover:text-primary-800"
                   >
@@ -88,7 +88,7 @@ export default function CartView() {
                   <span className="w-9 border-x border-line-strong text-center text-[14px] leading-9">{item.qty}</span>
                   <button
                     type="button"
-                    onClick={() => setQty(item.id, item.qty + 1)}
+                    onClick={() => setQty(lineKey(item), item.qty + 1)}
                     aria-label={`Increase quantity of ${item.name}`}
                     className="flex h-full w-9 items-center justify-center text-ink-500 transition-colors hover:text-primary-800"
                   >
@@ -109,7 +109,7 @@ export default function CartView() {
           <div className="flex border-t border-line sm:justify-end">
             <button
               type="button"
-              onClick={() => remove(item.id)}
+              onClick={() => remove(lineKey(item))}
               aria-label={`Remove ${item.name} from cart`}
               className="inline-flex h-11 flex-1 items-center justify-center gap-2 text-[14px] font-medium text-danger transition-colors hover:bg-danger/5 active:bg-danger/10 sm:h-10 sm:flex-none sm:px-5"
             >

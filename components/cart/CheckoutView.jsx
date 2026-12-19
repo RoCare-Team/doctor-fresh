@@ -8,7 +8,7 @@ import { useRouter } from 'next/navigation';
 import {
   Lock, Check, ShieldCheck, ShoppingBag, MapPin, CreditCard, ArrowLeft, ArrowRight, Pencil,
 } from 'lucide-react';
-import { useCart } from './CartProvider';
+import { useCart, lineKey } from './CartProvider';
 import { FormNote } from '@/components/forms/Field';
 import Button from '@/components/common/Button';
 import SafeImage from '@/components/common/SafeImage';
@@ -113,7 +113,7 @@ export default function CheckoutView() {
     goTo(2);
   }
 
-  const lines = items.map((i) => ({ id: i.id, qty: i.qty }));
+  const lines = items.map((i) => ({ id: i.id, qty: i.qty, colour: i.colour }));
   const linesKey = JSON.stringify(lines);
 
   /** Reprice whenever the basket or the coupon changes. */
@@ -319,7 +319,7 @@ export default function CheckoutView() {
 
             <ul className="divide-y divide-line">
               {items.map((i) => (
-                <li key={i.id} className="flex gap-4 py-3 first:pt-0">
+                <li key={lineKey(i)} className="flex gap-4 py-3 first:pt-0">
                   <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-line bg-white">
                     <SafeImage src={i.image} fill sizes="64px" className="object-contain p-1" iconSize={18} />
                   </div>

@@ -11,7 +11,7 @@ const STORE_KEY = 'df_pincode';
  * promising a date the business has not committed to, and remembers the pin
  * so the shopper types it once per device.
  */
-export default function DeliveryCheck() {
+export default function DeliveryCheck({ installation = true }) {
   const [pin, setPin] = useState('');
   const [state, setState] = useState({ status: 'idle' });
 
@@ -50,7 +50,7 @@ export default function DeliveryCheck() {
     <div className="rounded-2xl border border-primary-100 bg-primary-50/70 p-4">
       <p className="flex items-center gap-2 text-[15px] font-semibold text-ink-900">
         <Truck size={20} className="text-primary-600" aria-hidden="true" />
-        Check delivery &amp; installation
+        {installation ? 'Check delivery & installation' : 'Check delivery (no installation needed)'}
       </p>
 
       <form
@@ -73,7 +73,7 @@ export default function DeliveryCheck() {
         <button
           type="submit"
           disabled={state.status === 'loading'}
-          className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-lg bg-primary-600 px-6 text-[14.5px] font-semibold text-white transition-colors hover:bg-primary-700 disabled:opacity-60"
+          className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-lg bg-primary-700 px-6 text-[14.5px] font-semibold text-white transition-colors hover:bg-primary-800 disabled:opacity-60"
         >
           {state.status === 'loading' ? (
             <Loader2 size={15} className="animate-spin" aria-hidden="true" />
@@ -86,7 +86,7 @@ export default function DeliveryCheck() {
         {state.status === 'done' ? (
           <span className="text-ink-500">
             <span className="font-medium text-success">Delivers to {state.city}, {state.state}</span>
-            {' — free shipping and free installation by a certified technician.'}
+            {installation ? ' — free shipping and free installation by a certified technician.' : ' — free shipping.'}
           </span>
         ) : null}
         {state.status === 'error' ? <span className="text-danger">{state.message}</span> : null}
