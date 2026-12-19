@@ -32,9 +32,11 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className={inter.variable}>
       <head>
-        {/* Google tag (GTM container GTM-TR7S99KV). Once per page — this is
-            the root layout, so every page gets it, and only here. */}
+        {/* Google tags (GTM containers GTM-TR7S99KV and GTM-MCV374SG), sharing
+            the one dataLayer set up below. Once per page — this is the root
+            layout, so every page gets them, and only here. */}
         <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TR7S99KV" />
+        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MCV374SG" />
         <script
           dangerouslySetInnerHTML={{
             __html: "window.dataLayer = window.dataLayer || [];\nfunction gtag(){dataLayer.push(arguments);}\ngtag('js', new Date());",
