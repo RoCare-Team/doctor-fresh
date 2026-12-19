@@ -27,8 +27,10 @@ export default function MobileBuyBar({ product, watch = 'buy-actions', strongBuy
     if (!target) return undefined;
 
     const observer = new IntersectionObserver(
-      ([entry]) => setShow(!entry.isIntersecting && entry.boundingClientRect.top < 0),
-      { threshold: 0 },
+      // Everything below the screen counts as "in view", so jumping straight
+      // from the foot of the page to the top still hides the bar.
+      ([entry]) => setShow(!entry.isIntersecting),
+      { threshold: 0, rootMargin: '0px 0px 100000px 0px' },
     );
     observer.observe(target);
     return () => observer.disconnect();
@@ -59,8 +61,8 @@ export default function MobileBuyBar({ product, watch = 'buy-actions', strongBuy
       <div
         id="mobile-buy-bar"
         data-show={show}
-        className={`fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white px-3 py-2.5 shadow-[0_-6px_20px_-12px_rgb(15_23_42/0.25)] transition-transform duration-200 lg:hidden ${
-          show ? 'translate-y-0' : 'translate-y-full'
+        className={`fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white px-3 py-2.5 shadow-[0_-6px_20px_-12px_rgb(15_23_42/0.25)] transition-[transform,visibility] duration-200 lg:hidden ${
+          show ? 'translate-y-0' : 'invisible translate-y-full'
         }`}
       >
         <div className="flex items-center gap-2.5">
@@ -96,7 +98,7 @@ export default function MobileBuyBar({ product, watch = 'buy-actions', strongBuy
             onClick={handleBuyNow}
             className={`inline-flex h-11 flex-1 items-center justify-center rounded-lg text-[14px] font-semibold transition-colors ${
               strongBuy
-                ? 'bg-[#c2410c] text-white hover:bg-[#9a3412] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700'
+                ? 'bg-[#0b2a5b] text-white hover:bg-[#123d80] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700'
                 : 'border border-primary-200 bg-primary-50 text-primary-700 hover:border-brand-600 hover:bg-brand-600 hover:text-white active:bg-brand-700'
             }`}
           >

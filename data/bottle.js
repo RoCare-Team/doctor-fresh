@@ -17,6 +17,11 @@ export const BOTTLE = {
   tagline: 'Turns RO water into mineral-rich alkaline water, at your desk, at the gym or on the go.',
   description:
     'A 500 ml glass bottle with a built-in carbon and alkaline mineral filter. It adds calcium, magnesium, potassium and sodium back to RO or purified water.',
+  // The MRP shown on this page, in place of the catalogue's. It must be the MRP
+  // printed on the pack.
+  mrp: 4750,
+  // New Year wording shows until this moment, then the year-round wording.
+  newYearUntil: '2027-02-01T00:00:00+05:30',
   // `image` is the position of the photo in the catalogue's image list.
   colours: [
     { id: 'blue', name: 'Ocean Blue', swatch: '#2f8fe0', image: 0 },

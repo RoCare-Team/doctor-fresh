@@ -2,7 +2,7 @@ import BottlePage, { PATH, PRODUCT_ID } from '@/components/landing/BottlePage';
 import { getProductById } from '@/lib/catalog';
 import { metaFor } from '@/lib/utils';
 
-export const revalidate = 86400;
+export const revalidate = 3600;
 
 export async function generateMetadata() {
   const product = await getProductById(PRODUCT_ID);

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { useSession } from '@/lib/useSession';
 import dynamic from 'next/dynamic';
 
@@ -12,13 +13,16 @@ const RequestWizard = dynamic(() => import('./RequestWizard'));
  *
  * The current site fires it 12 seconds after every page load, so the same delay
  * is used and nothing is remembered between loads — a refresh brings it back.
- * It is skipped for anyone signed in, who has already told us who they are.
+ * It is skipped for anyone signed in, who has already told us who they are, and on the bottle page: the popup asks about
+ * purifiers and repairs, which is not what its visitors came for.
  */
 
 const DELAY_MS = 12_000;
+const QUIET_PATH = '/personalised-water-bottle'; // and its /preview
 
 export default function RequestWizardTrigger() {
   const { user, loading } = useSession();
+  const quiet = usePathname().startsWith(QUIET_PATH);
   const [open, setOpen] = useState(false);
 
   // Opened once per page load. Without this the timer would restart the moment
@@ -26,7 +30,7 @@ export default function RequestWizardTrigger() {
   const [alreadyOpened, setAlreadyOpened] = useState(false);
 
   useEffect(() => {
-    if (loading || user || alreadyOpened) return undefined;
+    if (quiet || loading || user || alreadyOpened) return undefined;
 
     const timer = setTimeout(() => {
       setOpen(true);
@@ -34,8 +38,8 @@ export default function RequestWizardTrigger() {
     }, DELAY_MS);
 
     return () => clearTimeout(timer);
-  }, [loading, user, alreadyOpened]);
+  }, [quiet, loading, user, alreadyOpened]);
 
-  if (!open) return null;
+  if (!open || quiet) return null;
   return <RequestWizard onClose={() => setOpen(false)} />;
 }

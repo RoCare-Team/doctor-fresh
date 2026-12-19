@@ -106,10 +106,11 @@ export default function AddToCartButtons({ product, layout = 'card', strongBuy =
 
   return (
     // Stepper, Add to Cart and Buy Now on one row; on a phone the stepper
-    // takes its own row so the two buttons keep a usable width.
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-[auto_1fr_1fr]">
+    // takes its own row so the two buttons keep a usable width. With a strong
+    // Buy Now, that button takes the full second row instead.
+    <div className={`grid gap-3 sm:grid-cols-[auto_1fr_1fr] ${strongBuy ? 'grid-cols-[auto_1fr]' : 'grid-cols-2'}`}>
       {prompt}
-      <div className="col-span-2 inline-flex h-12 w-fit items-center overflow-hidden rounded-xl border border-line-strong bg-white sm:col-span-1">
+      <div className={`inline-flex h-12 w-fit items-center overflow-hidden rounded-xl border border-line-strong bg-white sm:col-span-1 ${strongBuy ? '' : 'col-span-2'}`}>
         <button
           type="button"
           onClick={() => setQty((q) => Math.max(1, q - 1))}
@@ -154,7 +155,7 @@ export default function AddToCartButtons({ product, layout = 'card', strongBuy =
         onClick={handleBuyNow}
         className={`inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl text-[15px] font-semibold transition-all active:scale-[0.98] ${
           strongBuy
-            ? 'bg-[#c2410c] text-white hover:bg-[#9a3412] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700'
+            ? 'col-span-2 sm:col-span-1 bg-[#0b2a5b] text-white hover:bg-[#123d80] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700'
             : 'border-[1.5px] border-primary-200 bg-primary-50 text-primary-700 hover:border-brand-600 hover:bg-brand-600 hover:text-white'
         }`}
       >

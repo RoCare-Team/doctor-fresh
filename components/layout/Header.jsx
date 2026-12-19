@@ -24,7 +24,7 @@ export default async function Header() {
   const serviceLinks = (await getFooterLinks().catch(() => null))?.popularServices || [];
 
   return (
-    <header className="sticky top-0 z-50 bg-white">
+    <header className="site-header sticky top-0 z-50 bg-white">
       <HeaderClient categories={categories} blogCategories={blogCategories} brand={brand} nav={nav} serviceLinks={serviceLinks} />
 
       <noscript>
