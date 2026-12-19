@@ -17,6 +17,8 @@ const inter = Inter({
  */
 export const metadata = {
   metadataBase: new URL(SITE_URL),
+  // Google Search Console: renders <meta name="google-site-verification">.
+  verification: { google: 'dJoxHhGsOB1n_FGLwNDEVmBeaNU2JuBGRDxfDuqBsec' },
   robots: SITE_INDEXABLE
     ? { index: true, follow: true }
     : { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false, noimageindex: true } },
