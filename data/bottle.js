@@ -20,6 +20,9 @@ export const BOTTLE = {
   // The MRP shown on this page, in place of the catalogue's. It must be the MRP
   // printed on the pack.
   mrp: 4750,
+  // When the offer price really ends, e.g. '2026-12-31T22:00:00+05:30'. Shoppers
+  // see a countdown to it, so the price must go up at that time. Null: no timer.
+  offerEndsAt: '2026-12-31T23:59:59+05:30',
   // New Year wording shows until this moment, then the year-round wording.
   newYearUntil: '2027-02-01T00:00:00+05:30',
   // `image` is the position of the photo in the catalogue's image list.

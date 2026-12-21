@@ -8,6 +8,7 @@ import {
 import BottleFooter from '@/components/landing/BottleFooter';
 import BottleHeader from '@/components/landing/BottleHeader';
 import BottleLanding from '@/components/landing/BottleLanding';
+import OfferCountdown from '@/components/landing/OfferCountdown';
 import Accordion from '@/components/common/Accordion';
 import sampleBottleReviews from '@/data/sample-bottle-reviews';
 import ReviewSlider from '@/components/landing/ReviewSlider';
@@ -130,6 +131,10 @@ export default async function BottlePage({ showSampleReviews = false }) {
   const images = product.images.map(imageUrl);
   // Rounded down, so the page never claims more than the real saving.
   const discountPercent = BOTTLE.mrp > product.price ? Math.floor(((BOTTLE.mrp - product.price) / BOTTLE.mrp) * 100) : 0;
+  // Only a real deadline is shown to shoppers. The private preview and local
+  // development get a two-hour stand-in, so the design can be judged.
+  const sampleTimer = !BOTTLE.offerEndsAt && showSampleReviews;
+  const offerEndsAt = sampleTimer ? new Date(Date.now() + 2 * 3_600_000).toISOString() : BOTTLE.offerEndsAt;
   const newYear = Date.now() < new Date(BOTTLE.newYearUntil).getTime();
   const { faqs, specs } = BOTTLE;
   // Real reviews first; placeholders only in local development.
@@ -321,17 +326,18 @@ export default async function BottlePage({ showSampleReviews = false }) {
         <section id="offer" className="df-container scroll-mt-16">
           <div className="relative overflow-hidden rounded-2xl bg-[#04241a] text-white lg:flex lg:min-h-[330px] lg:items-center">
             <div className="relative z-10 px-5 pb-4 pt-6 text-center lg:w-1/2 lg:py-6 lg:pl-12 lg:text-left">
-              <h2 className="font-[family-name:var(--font-bottle-serif)] text-[28px] font-bold leading-tight text-[#f3d58d] lg:text-[38px]">
+              <h2 className="font-[family-name:var(--font-bottle-serif)] text-[28px] font-bold leading-tight text-[#f3d58d] lg:text-[32px]">
                 {newYear ? 'This New Year, Gift Good Water' : 'Gift Good Water'}
               </h2>
               {discountPercent ? (
-                <p className="mt-2 text-[40px] font-bold leading-none lg:text-[52px]">{discountPercent}% OFF</p>
+                <p className="mt-2 text-[38px] font-bold leading-none lg:text-[44px]">{discountPercent}% OFF</p>
               ) : null}
               <p className="mt-2.5 flex flex-wrap items-baseline justify-center gap-x-3 text-[26px] font-bold leading-tight lg:justify-start">
                 {formatPrice(product.price)}
                 {discountPercent ? <span className="text-[17px] font-medium text-white/70 line-through">{formatPrice(BOTTLE.mrp)}</span> : null}
               </p>
               <p className="mt-1 text-[14.5px] text-white/85">{discountPercent ? 'Discount already applied. No code needed.' : 'A thoughtful gift for your loved ones.'}</p>
+              {offerEndsAt ? <OfferCountdown endsAt={offerEndsAt} sample={sampleTimer} /> : null}
               <a href="#buy" className={`${PILL} ${GOLD} mt-4`}>{discountPercent ? 'Grab the Offer' : 'Shop the Bottle'} <ArrowRight size={18} aria-hidden="true" /></a>
             </div>
             <picture className="block lg:absolute lg:inset-y-0 lg:right-0">
