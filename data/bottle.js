@@ -20,6 +20,10 @@ export const BOTTLE = {
   // The MRP shown on this page, in place of the catalogue's. It must be the MRP
   // printed on the pack.
   mrp: 4750,
+  // Cash on delivery for this bottle: a parcel charge added to the order, and an
+  // advance paid online to confirm it. The rest is collected on delivery.
+  codCharge: 200,
+  codAdvance: 500,
   // When the offer price really ends, e.g. '2026-12-31T22:00:00+05:30'. Shoppers
   // see a countdown to it, so the price must go up at that time. Null: no timer.
   offerEndsAt: '2026-12-31T23:59:59+05:30',

@@ -422,7 +422,14 @@ export default function CheckoutView() {
                         className="h-4 w-4 accent-primary-600"
                         required
                       />
-                      <span className="flex-1 font-medium">{option.label}</span>
+                      <span className="flex-1 font-medium">
+                        {option.label}
+                        {option.id === 'cod_advance' ? (
+                          <span className="block text-[12.5px] font-normal text-ink-500">
+                            {formatPrice(option.charge)} parcel charge. Pay {formatPrice(option.advance)} online now to confirm, the rest on delivery.
+                          </span>
+                        ) : null}
+                      </span>
                       {!option.ready ? <span className="text-[12.5px]">Not available yet</span> : null}
                     </label>
                   </li>

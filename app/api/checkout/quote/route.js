@@ -6,7 +6,7 @@
 // arithmetic the order is written with.
 
 import { isDbEnabled } from '@/lib/db';
-import { priceBasket, getPaymentOptions } from '@/lib/sql/orders';
+import { priceBasket, getPaymentOptions, withBottleCod } from '@/lib/sql/orders';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,7 +23,7 @@ export async function POST(request) {
   }
 
   const priced = await priceBasket(body.items, body.coupon);
-  const paymentOptions = await getPaymentOptions();
+  const paymentOptions = withBottleCod(await getPaymentOptions(), body.items);
 
   if (priced.error) {
     // The basket still needs its payment list so the page can render.

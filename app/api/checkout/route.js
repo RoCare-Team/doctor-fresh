@@ -10,7 +10,9 @@ import { isDbEnabled } from '@/lib/db';
 import {
   sendOrderPlacedWhatsApp, notifyTeam, addressLine, orderDetail,
 } from '@/lib/whatsapp';
-import { priceBasket, createOrder, getPaymentOptions } from '@/lib/sql/orders';
+import {
+  priceBasket, createOrder, getPaymentOptions, withBottleCod,
+} from '@/lib/sql/orders';
 import { createPaymentTransaction, initiateEasebuzz } from '@/lib/sql/easebuzz';
 import { getSession } from '@/lib/auth/session';
 import { forwardProductLead } from '@/lib/services/product-lead';
@@ -77,12 +79,15 @@ export async function POST(request) {
   if (!/^\d{6}$/.test(String(form.c_pincode).trim())) return fail('Enter a valid 6-digit pin code.');
 
   // Only methods the shop has switched on may be used, whatever was posted.
-  const options = await getPaymentOptions();
+  const options = withBottleCod(await getPaymentOptions(), body.items);
   const chosen = options.find((o) => o.id === body.payment) || options.find((o) => o.ready);
   if (!chosen) return fail('No payment method is available right now. Please call +91-9311587716.', 503);
 
+  // Cash on delivery with an advance: the advance goes through Easebuzz, the
+  // order itself stays cash on delivery.
+  const advanceCod = chosen.id === 'cod_advance';
   const online = chosen.id !== 'cash_on_delivery';
-  if (online && chosen.id !== 'easebuzz') {
+  if (online && chosen.id !== 'easebuzz' && !advanceCod) {
     return fail('That payment method is not available online yet. Please choose another.', 400);
   }
 
@@ -91,18 +96,35 @@ export async function POST(request) {
   const priced = await priceBasket(body.items, body.coupon);
   if (priced.error) return fail(priced.error);
 
+  // The parcel charge is part of the order total; the advance is what is paid
+  // now, and the rest is collected on delivery.
+  let totals = priced.totals;
+  let advance = 0;
+  if (advanceCod) {
+    const grandTotal = totals.grandTotal + chosen.charge;
+    totals = { ...totals, shipping: totals.shipping + chosen.charge, grandTotal };
+    advance = Math.min(chosen.advance, grandTotal);
+  }
+  const paymentType = advanceCod ? 'cash_on_delivery' : chosen.id;
+
   const address = {
-    ...form, name, mobile, email: email || '', payment: chosen.id,
+    ...form, name, mobile, email: email || '', payment: paymentType,
+    ...(advanceCod ? {
+      cod_parcel_charge: chosen.charge, cod_advance: advance, cod_due: totals.grandTotal - advance,
+    } : {}),
   };
 
   let order;
   try {
     order = await createOrder({
       items: priced.items,
-      totals: priced.totals,
+      totals,
       address,
       coupon: priced.coupon,
-      paymentType: chosen.id,
+      paymentType,
+      paymentDetails: advanceCod
+        ? JSON.stringify({ codAdvance: advance, codCharge: chosen.charge, codDue: totals.grandTotal - advance, advancePaid: false })
+        : '',
       userId: session?.id || null,
       // Stock moves now for cash, and only on confirmation for a payment that
       // may still be abandoned.
@@ -122,7 +144,7 @@ export async function POST(request) {
     address,
     items: priced.items,
     coupon: priced.coupon?.code || '',
-    payment: chosen.id,
+    payment: advanceCod ? 'cash_on_delivery' : chosen.id,
   }));
 
   if (!online) {
@@ -149,7 +171,7 @@ export async function POST(request) {
       saleId: order.saleId,
       userId: session?.id || null,
       gateway: 'easebuzz',
-      amount: priced.totals.grandTotal,
+      amount: advanceCod ? advance : totals.grandTotal,
     });
   } catch (err) {
     console.error('[checkout] could not record the payment attempt:', err.message);
@@ -160,7 +182,7 @@ export async function POST(request) {
   const started = await initiateEasebuzz({
     transactionId,
     saleId: order.saleId,
-    amount: priced.totals.grandTotal,
+    amount: advanceCod ? advance : totals.grandTotal,
     name,
     email,
     phone: mobile,

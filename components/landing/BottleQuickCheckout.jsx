@@ -189,6 +189,11 @@ export default function BottleQuickCheckout({ open, onClose, product, qty = 1 })
 
   const totals = quote?.ok ? quote.totals : null;
   const options = (quote?.paymentOptions || []).filter((p) => p.ready);
+  // Cash on delivery with an advance: the parcel charge is added, the advance
+  // is paid now and the rest on delivery.
+  const cod = options.find((o) => o.id === payment && o.id === 'cod_advance');
+  const orderTotal = totals ? totals.grandTotal + (cod ? cod.charge : 0) : null;
+  const payNow = cod && orderTotal !== null ? Math.min(cod.advance, orderTotal) : orderTotal;
   const input = 'h-12 w-full rounded-lg border border-line-strong px-3.5 text-[16px] text-ink-900 outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-100';
   const primary = 'flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#0b2a5b] text-[15.5px] font-semibold text-white transition-colors hover:bg-ink-900 disabled:opacity-60';
 
@@ -225,7 +230,7 @@ export default function BottleQuickCheckout({ open, onClose, product, qty = 1 })
           </span>
           <span className="flex shrink-0 items-baseline gap-2">
             {product.mrp > product.price ? <span className="text-[13px] text-ink-400 line-through">{formatPrice(product.mrp * qty)}</span> : null}
-            <span className="font-semibold text-ink-900">{formatPrice(totals ? totals.grandTotal : product.price * qty)}</span>
+            <span className="font-semibold text-ink-900">{formatPrice(orderTotal ?? product.price * qty)}</span>
           </span>
         </div>
 
@@ -316,7 +321,16 @@ export default function BottleQuickCheckout({ open, onClose, product, qty = 1 })
                   ) : null}
                   <div className="flex justify-between"><dt className="text-ink-400">Price</dt><dd className="text-ink-700">{formatPrice(totals.subtotal)}</dd></div>
                   <div className="flex justify-between"><dt className="text-ink-400">Shipping</dt><dd className={totals.shipping ? 'text-ink-700' : 'text-success'}>{totals.shipping ? formatPrice(totals.shipping) : 'Free'}</dd></div>
-                  <div className="flex justify-between border-t border-line pt-1.5 font-semibold text-ink-900"><dt>To pay</dt><dd>{formatPrice(totals.grandTotal)}</dd></div>
+                  {cod ? (
+                    <div className="flex justify-between"><dt className="text-ink-400">COD parcel charge</dt><dd className="text-ink-700">{formatPrice(cod.charge)}</dd></div>
+                  ) : null}
+                  <div className="flex justify-between border-t border-line pt-1.5 font-semibold text-ink-900"><dt>Order total</dt><dd>{formatPrice(orderTotal)}</dd></div>
+                  {cod ? (
+                    <>
+                      <div className="flex justify-between font-semibold text-primary-800"><dt>Pay now (advance)</dt><dd>{formatPrice(payNow)}</dd></div>
+                      <div className="flex justify-between text-ink-700"><dt>Pay on delivery</dt><dd>{formatPrice(orderTotal - payNow)}</dd></div>
+                    </>
+                  ) : null}
                 </dl>
               ) : null}
 
@@ -324,9 +338,16 @@ export default function BottleQuickCheckout({ open, onClose, product, qty = 1 })
                 <fieldset className="mt-3 space-y-2">
                   <legend className="mb-1.5 text-[14px] font-semibold text-ink-900">Payment</legend>
                   {options.map((o) => (
-                    <label key={o.id} className={`flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2.5 text-[14.5px] ${payment === o.id ? 'border-primary-600 bg-primary-50' : 'border-line-strong'}`}>
-                      <input type="radio" name="payment" value={o.id} checked={payment === o.id} onChange={() => setPayment(o.id)} />
-                      {o.label}
+                    <label key={o.id} className={`flex cursor-pointer items-start gap-2.5 rounded-lg border px-3 py-2.5 text-[14.5px] ${payment === o.id ? 'border-primary-600 bg-primary-50' : 'border-line-strong'}`}>
+                      <input type="radio" name="payment" value={o.id} checked={payment === o.id} onChange={() => setPayment(o.id)} className="mt-1" />
+                      <span>
+                        {o.id === 'cod_advance' ? 'Cash on delivery' : o.label}
+                        {o.id === 'cod_advance' ? (
+                          <span className="block text-[12.5px] text-ink-500">
+                            {formatPrice(o.charge)} parcel charge. Pay {formatPrice(o.advance)} online now to confirm, the rest on delivery.
+                          </span>
+                        ) : null}
+                      </span>
                     </label>
                   ))}
                 </fieldset>
@@ -335,10 +356,11 @@ export default function BottleQuickCheckout({ open, onClose, product, qty = 1 })
               {error ? <p className="mt-3 text-[13.5px] text-danger" role="alert">{error}</p> : null}
               <button type="submit" disabled={busy || !quote} className={`${primary} mt-4`}>
                 {busy ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : <Lock size={16} aria-hidden="true" />}
-                {payment === 'cash_on_delivery' ? 'Place order' : 'Proceed to payment'}
-                {totals ? ` · ${formatPrice(totals.grandTotal)}` : ''}
+                {payment === 'cash_on_delivery' ? 'Place order' : cod ? 'Pay advance' : 'Proceed to payment'}
+                {payNow !== null ? ` · ${formatPrice(payNow)}` : ''}
               </button>
               <p className="mt-2 text-center text-[12.5px] text-ink-400">Secure payment by Easebuzz: UPI, cards and netbanking.</p>
+              {cod ? <p className="mt-1 text-center text-[12.5px] text-ink-400">Delivery charges may be added as per your location.</p> : null}
             </form>
           ) : null}
         </div>

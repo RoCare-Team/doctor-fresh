@@ -59,12 +59,14 @@ async function handle(request, payload) {
         const order = saleId ? await getOrder({ saleId, asAdmin: true }).catch(() => null) : null;
 
         await notifyTeam({
-          what: `Paid order #${order?.code || saleId || ''}`,
+          what: `${result.advance ? 'COD order (advance paid)' : 'Paid order'} #${order?.code || saleId || ''}`,
           name: result.name,
           mobile: result.mobile,
           address: addressLine(order?.address),
           order: orderDetail({ items: order?.items, totals: order?.totals }),
-          payment: 'Paid online (Easebuzz)',
+          payment: result.advance
+            ? `Cash on delivery: ₹${result.advance} advance paid online, ₹${result.due} to collect on delivery`
+            : 'Paid online (Easebuzz)',
         });
       });
     }
