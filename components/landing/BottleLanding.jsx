@@ -198,7 +198,7 @@ export default function BottleLanding({ product, whatsapp }) {
           Questions?
           {whatsapp ? (
             <a
-              href={`${whatsapp}?text=${encodeURIComponent(`Hi, I have a question about the ${BOTTLE.name}.`)}`}
+              href={`${whatsapp}?text=${encodeURIComponent(BOTTLE.whatsappAsk)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 font-medium text-ink-700 hover:text-primary-700"

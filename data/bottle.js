@@ -13,13 +13,17 @@
 export const BOTTLE = {
   id: 1683,
   path: '/personalised-water-bottle',
+  // The WhatsApp message typed in for the visitor on this page: the offer line
+  // while the offer runs, the plain one after.
+  whatsappOffer: "Hi! 🎉 I saw the 50% off New Year offer on the Alkaline Glass Bottle. I'd like to order one.",
+  whatsappAsk: "Hi Doctor Fresh! 💧 I'm interested in the Alkaline Mineral Glass Bottle at ₹2,500. Is it available?",
   name: 'Alkaline Mineral Glass Bottle, 500 ml',
   tagline: 'Turns RO water into mineral-rich alkaline water, at your desk, at the gym or on the go.',
   description:
     'A 500 ml glass bottle with a built-in carbon and alkaline mineral filter. It adds calcium, magnesium, potassium and sodium back to RO or purified water.',
   // The MRP shown on this page, in place of the catalogue's. It must be the MRP
   // printed on the pack.
-  mrp: 4750,
+  mrp: 5000,
   // Cash on delivery for this bottle: a parcel charge added to the order, and an
   // advance paid online to confirm it. The rest is collected on delivery.
   codCharge: 200,

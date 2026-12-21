@@ -1,4 +1,8 @@
+'use client';
+
+import { usePathname } from 'next/navigation';
 import { Phone } from 'lucide-react';
+import { BOTTLE } from '@/data/bottle';
 
 // The official WhatsApp glyph (speech bubble with handset), so the button is
 // recognised at a glance — a generic chat bubble is not.
@@ -26,7 +30,14 @@ export default function ContactDock({ brand }) {
   const wa = brand?.whatsapp || '';
   if (!phone && !wa) return null;
 
-  const message = encodeURIComponent('Hi, I need help choosing a water purifier / booking a service.');
+  const pathname = usePathname();
+  // The bottle page asks about the bottle; the offer line only while it runs.
+  let text = 'Hi, I need help choosing a water purifier / booking a service.';
+  if (pathname === BOTTLE.path) {
+    const offerOn = !BOTTLE.offerEndsAt || Date.now() < new Date(BOTTLE.offerEndsAt).getTime();
+    text = offerOn ? BOTTLE.whatsappOffer : BOTTLE.whatsappAsk;
+  }
+  const message = encodeURIComponent(text);
 
   return (
     <div
