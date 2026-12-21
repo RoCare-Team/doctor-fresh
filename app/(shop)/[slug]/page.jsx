@@ -11,25 +11,7 @@ import {
 } from '@/lib/services/wizard';
 import { metaFor, SITE_URL } from '@/lib/utils';
 
-/**
- * Every flat SEO URL of the site is served from here:
- *
- *   /water-purifier-service          (national service pages)
- *   /water-purifier-amc
- *   /ro-service-mumbai               (22,195 rows in `landing_pages`)
- *   /water-purifier-abhanpur …
- *
- * Each page is one row of that table, with its own copy, meta tags, FAQs and
- * featured products. The busiest slice is prerendered; the long tail renders on
- * demand so the build stays workable while every published URL keeps working.
- *
- * A slug with no published row renders the not-found page — the live site
- * sends those to its 404 page too.
- */
-
-// Which pages offer a bookable visit rather than only reading as an article.
 const BOOKABLE = /RO Service|AMC|Installation|Water Softener Service|RO Plant Service/i;
-
 // Rebuilt in the background so edits in the admin panel appear without a deploy.
 export const revalidate = 86400; // a day: an admin save refreshes the page at once
 
