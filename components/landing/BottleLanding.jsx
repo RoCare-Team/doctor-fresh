@@ -6,6 +6,7 @@ import { Star, Truck, ShieldCheck, Phone, Play, MapPinned, Lock, MessageCircle }
 import AddToCartButtons from '@/components/products/AddToCartButtons';
 import DeliveryCheck from '@/components/products/DeliveryCheck';
 import MobileBuyBar from '@/components/products/MobileBuyBar';
+import BottleQuickCheckout from '@/components/landing/BottleQuickCheckout';
 import { BOTTLE } from '@/data/bottle';
 import { formatPrice, imageUrl } from '@/lib/utils';
 
@@ -26,6 +27,8 @@ function Stars({ value, size = 16 }) {
 /** Gallery and buy box for the bottle landing page. */
 export default function BottleLanding({ product, whatsapp }) {
   const [colour, setColour] = useState(COLOURS[0]);
+  // Buy Now opens the quick checkout with this many bottles; null is closed.
+  const [buyQty, setBuyQty] = useState(null);
   const track = useRef(null);
   const video = useRef(null);
 
@@ -184,7 +187,7 @@ export default function BottleLanding({ product, whatsapp }) {
         </fieldset>
 
         <div id="buy-actions" className="mt-4">
-          <AddToCartButtons product={chosen} layout="detail" strongBuy />
+          <AddToCartButtons product={chosen} layout="detail" strongBuy onBuyNow={setBuyQty} />
         </div>
 
         <div className="mt-3">
@@ -225,7 +228,8 @@ export default function BottleLanding({ product, whatsapp }) {
         </ul>
       </div>
 
-      <MobileBuyBar product={chosen} strongBuy />
+      <MobileBuyBar product={chosen} strongBuy onBuyNow={setBuyQty} />
+      <BottleQuickCheckout open={buyQty !== null} onClose={() => setBuyQty(null)} product={chosen} qty={buyQty || 1} />
     </div>
   );
 }

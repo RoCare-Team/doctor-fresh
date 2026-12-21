@@ -13,7 +13,7 @@ import Button from '@/components/common/Button';
  * layout="detail" – quantity stepper + Add to Cart + Buy Now on the product page
  * `strongBuy`     – solid Buy Now, so one button clearly leads
  */
-export default function AddToCartButtons({ product, layout = 'card', strongBuy = false }) {
+export default function AddToCartButtons({ product, layout = 'card', strongBuy = false, onBuyNow }) {
   const { add, has } = useCart();
   const router = useRouter();
   const [qty, setQty] = useState(1);
@@ -39,6 +39,11 @@ export default function AddToCartButtons({ product, layout = 'card', strongBuy =
    * first, it is waiting for them when they come back rather than lost.
    */
   async function handleBuyNow() {
+    // A page with its own quick checkout (the bottle page) takes over here.
+    if (onBuyNow) {
+      onBuyNow(layout === 'detail' ? qty : 1);
+      return;
+    }
     add(product, layout === 'detail' ? qty : 1);
 
     if (await whenSession()) {

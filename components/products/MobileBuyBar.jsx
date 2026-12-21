@@ -14,7 +14,7 @@ import { formatPrice } from '@/lib/utils';
  * phones, and only after the buy box has left the screen, so the page still
  * leads with the full buy box.
  */
-export default function MobileBuyBar({ product, watch = 'buy-actions', strongBuy = false }) {
+export default function MobileBuyBar({ product, watch = 'buy-actions', strongBuy = false, onBuyNow }) {
   const { add, has } = useCart();
   const router = useRouter();
   const [show, setShow] = useState(false);
@@ -47,6 +47,10 @@ export default function MobileBuyBar({ product, watch = 'buy-actions', strongBuy
   }
 
   async function handleBuyNow() {
+    if (onBuyNow) {
+      onBuyNow(1);
+      return;
+    }
     add(product, 1);
     if (await whenSession()) {
       router.push('/cart-checkout');
