@@ -188,7 +188,11 @@ export default function BottleQuickCheckout({ open, onClose, product, qty = 1 })
   }
 
   const totals = quote?.ok ? quote.totals : null;
-  const options = (quote?.paymentOptions || []).filter((p) => p.ready);
+  // Online first: it skips the COD parcel charge.
+  const options = (quote?.paymentOptions || [])
+    .filter((p) => p.ready)
+    .sort((a, b) => (a.id === 'easebuzz' ? -1 : b.id === 'easebuzz' ? 1 : 0));
+  const codCharge = options.find((o) => o.id === 'cod_advance')?.charge || 0;
   // Cash on delivery with an advance: the parcel charge is added, the advance
   // is paid now and the rest on delivery.
   const cod = options.find((o) => o.id === payment && o.id === 'cod_advance');
@@ -342,6 +346,14 @@ export default function BottleQuickCheckout({ open, onClose, product, qty = 1 })
                       <input type="radio" name="payment" value={o.id} checked={payment === o.id} onChange={() => setPayment(o.id)} className="mt-1" />
                       <span>
                         {o.id === 'cod_advance' ? 'Cash on delivery' : o.label}
+                        {o.id === 'easebuzz' && codCharge ? (
+                          <span className="ml-2 inline-block rounded-full bg-success/10 px-2 py-0.5 text-[12px] font-semibold text-success">
+                            You save {formatPrice(codCharge)}
+                          </span>
+                        ) : null}
+                        {o.id === 'easebuzz' && codCharge ? (
+                          <span className="block text-[12.5px] text-ink-500">No parcel charge when you pay online.</span>
+                        ) : null}
                         {o.id === 'cod_advance' ? (
                           <span className="block text-[12.5px] text-ink-500">
                             {formatPrice(o.charge)} parcel charge. Pay {formatPrice(o.advance)} online now to confirm, the rest on delivery.
