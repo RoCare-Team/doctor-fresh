@@ -48,8 +48,8 @@ export default function RootLayout({ children }) {
       </head>
       <body>
         {children}
-        {/* Meta Pixel: only loads once NEXT_PUBLIC_META_PIXEL_ID is set. */}
-        <MetaPixel pixelId={process.env.NEXT_PUBLIC_META_PIXEL_ID || ''} />
+        {/* Meta Pixel: its ID is read while the site runs (see /api/meta-pixel). */}
+        <MetaPixel />
       </body>
     </html>
   );
