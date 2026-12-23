@@ -10,6 +10,8 @@ import { getBrand } from '@/lib/catalog';
 import { productImages } from '@/lib/sql/media';
 import { BOTTLE, bottleColour } from '@/data/bottle';
 import { formatPrice, metaFor } from '@/lib/utils';
+import MetaPurchase from '@/components/analytics/MetaPurchase';
+import { isPurchaseConfirmed, purchaseEventId, purchaseValue } from '@/lib/meta';
 
 export const dynamic = 'force-dynamic';
 
@@ -68,7 +70,7 @@ function paymentSummary(order) {
     const due = Number(a.cod_due) || Math.max(0, order.totals.grandTotal - advance);
     return {
       label: 'Cash on delivery',
-      lines: order.paid
+      lines: order.paid || order.advancePaid
         ? [`${formatPrice(advance)} advance paid online`, `${formatPrice(due)} to pay on delivery`]
         : [`${formatPrice(advance)} advance to be paid online`, `${formatPrice(due)} to pay on delivery`],
       due,
@@ -117,6 +119,16 @@ export default async function OrderPage({ params }) {
 
   return (
     <div className="bg-gradient-to-b from-primary-50/70 to-transparent">
+      {/* Meta Pixel Purchase, only for a payment the server has confirmed. */}
+      {isPurchaseConfirmed(order) ? (
+        <MetaPurchase
+          eventId={purchaseEventId(order)}
+          value={purchaseValue(order)}
+          orderId={String(order.code || order.id)}
+          contentIds={order.items.map((i) => String(i.id))}
+          numItems={order.items.reduce((n, i) => n + (Number(i.qty) || 1), 0)}
+        />
+      ) : null}
       <div className="df-container py-10 md:py-14">
         <div className="mx-auto max-w-3xl">
           {/* Thank-you header */}

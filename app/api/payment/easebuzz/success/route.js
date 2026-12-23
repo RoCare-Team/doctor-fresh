@@ -16,6 +16,7 @@ import {
 import { getOrder } from '@/lib/sql/orders';
 import { forwardPaymentStatus } from '@/lib/services/product-lead';
 import { reserveStockForOrder } from '@/lib/sql/orders';
+import { sendPurchaseToMeta, clientOf } from '@/lib/meta';
 
 export const dynamic = 'force-dynamic';
 
@@ -56,8 +57,12 @@ async function handle(request, payload) {
 
       // The office too, with the whole order — this is the moment an online
       // order becomes real, so it is the moment worth telling them about.
+      const client = clientOf(request);
       after(async () => {
         const order = saleId ? await getOrder({ saleId, asAdmin: true }).catch(() => null) : null;
+
+        // Meta Conversions API: the Purchase, once, now that it is paid.
+        await sendPurchaseToMeta(order, client);
 
         await notifyTeam({
           what: `${result.advance ? 'COD order (advance paid)' : 'Paid order'} #${order?.code || saleId || ''}`,

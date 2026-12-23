@@ -18,6 +18,7 @@ import { getSession } from '@/lib/auth/session';
 import { forwardProductLead } from '@/lib/services/product-lead';
 import { normaliseMobile, normaliseEmail, normaliseName } from '@/lib/auth/users';
 import { SITE_URL } from '@/lib/utils';
+import { metaCookies } from '@/lib/meta';
 
 export const dynamic = 'force-dynamic';
 
@@ -109,6 +110,9 @@ export async function POST(request) {
 
   const address = {
     ...form, name, mobile, email: email || '', payment: paymentType,
+    // The browser's Meta cookies, for the Purchase sent once payment is
+    // confirmed: the gateway's callback arrives without them.
+    meta: metaCookies(request),
     ...(advanceCod ? {
       cod_parcel_charge: chosen.charge, cod_advance: advance, cod_due: totals.grandTotal - advance,
     } : {}),

@@ -1,5 +1,6 @@
 import { Inter } from 'next/font/google';
 import { SITE_URL, SITE_INDEXABLE } from '@/lib/utils';
+import MetaPixel from '@/components/analytics/MetaPixel';
 import './globals.css';
 
 const inter = Inter({
@@ -45,7 +46,11 @@ export default function RootLayout({ children }) {
           }}
         />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* Meta Pixel: only loads once NEXT_PUBLIC_META_PIXEL_ID is set. */}
+        <MetaPixel pixelId={process.env.NEXT_PUBLIC_META_PIXEL_ID || ''} />
+      </body>
     </html>
   );
 }
