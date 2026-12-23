@@ -4,6 +4,7 @@
 // again or simply pay the technician after the visit.
 
 import { markPaymentFailed, parseTxnId } from '@/lib/sql/easebuzz';
+import { publicUrl } from '@/lib/utils';
 import { markPayment } from '@/lib/sql/service-bookings';
 
 export const dynamic = 'force-dynamic';
@@ -26,7 +27,7 @@ async function handle(request, payload) {
     console.error('[booking] could not record the failed payment:', err.message);
   }
 
-  return Response.redirect(new URL('/book/checkout?payment=failed', request.url), 303);
+  return Response.redirect(publicUrl('/book/checkout?payment=failed', request), 303);
 }
 
 export async function POST(request) {

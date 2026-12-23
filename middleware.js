@@ -6,6 +6,7 @@
 
 import { NextResponse } from 'next/server';
 import { redirectFor } from '@/lib/sql/redirects';
+import { publicOrigin } from '@/lib/utils';
 
 export const config = {
   runtime: 'nodejs',
@@ -56,11 +57,12 @@ export async function middleware(request) {
 
   if (rule.type === 404 || rule.type === 410) return goneOrMissing(rule.type);
 
-  const target = new URL(rule.destination, request.url);
+  const base = publicOrigin(request);
+  const target = new URL(rule.destination, base);
   // Keep the visitor's query (utm tags, filters) unless the rule sets its own.
   if (!target.search && search) target.search = search;
   // Never answer a page with a redirect to itself.
-  if (target.origin === request.nextUrl.origin && target.pathname === pathname && target.search === search) {
+  if (target.origin === new URL(base).origin && target.pathname === pathname && target.search === search) {
     return NextResponse.next();
   }
 

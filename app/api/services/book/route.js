@@ -19,7 +19,7 @@ import {
 import { createPaymentTransaction, initiateEasebuzz } from '@/lib/sql/easebuzz';
 import { after } from 'next/server';
 import { notifyTeam, addressLine } from '@/lib/whatsapp';
-import { SITE_URL } from '@/lib/utils';
+import { SITE_URL, publicOrigin } from '@/lib/utils';
 
 export const dynamic = 'force-dynamic';
 
@@ -199,7 +199,7 @@ export async function POST(request) {
    */
   const handOver = process.env.SERVICE_PAYMENT_URL;
   if (handOver) {
-    const base = new URL(request.url).origin;
+    const base = publicOrigin(request);
     const url = new URL(handOver);
     url.searchParams.set('ref', saved.ref);
     url.searchParams.set('booking_id', String(saved.id));
@@ -226,7 +226,7 @@ export async function POST(request) {
     return fail('Could not start the payment. Please try again.', 502);
   }
 
-  const base = new URL(request.url).origin;
+  const base = publicOrigin(request);
   const started = await initiateEasebuzz({
     transactionId,
     // The booking, not a sale: the service callbacks read it back from here.

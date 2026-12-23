@@ -9,7 +9,7 @@ import {
 } from '@/lib/sql/easebuzz';
 import { getBooking, markPayment, markSentToService } from '@/lib/sql/service-bookings';
 import { createBooking } from '@/lib/services/wizard';
-import { SITE_URL } from '@/lib/utils';
+import { SITE_URL, publicUrl } from '@/lib/utils';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,7 +28,7 @@ async function handle(request, payload) {
   const verified = await verifyEasebuzzPayment(payload).catch((err) => ({ ok: false, reason: err.message }));
   if (!verified.ok) {
     console.error(`[booking] success callback rejected for booking ${bookingId}: ${verified.reason}`);
-    const url = new URL('/book/checkout', request.url);
+    const url = publicUrl('/book/checkout', request);
     url.searchParams.set('payment', 'failed');
     return Response.redirect(url, 303);
   }
@@ -67,7 +67,7 @@ async function handle(request, payload) {
     console.error('[booking] could not finalise the paid booking:', err.message);
   }
 
-  return Response.redirect(new URL(`/book/done?ref=${encodeURIComponent(ref)}`, request.url), 303);
+  return Response.redirect(publicUrl(`/book/done?ref=${encodeURIComponent(ref)}`, request), 303);
 }
 
 export async function POST(request) {

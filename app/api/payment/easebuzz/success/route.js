@@ -6,6 +6,7 @@
 // URL is public, and an unverified one is treated as a failed payment.
 
 import { after } from 'next/server';
+import { publicUrl } from '@/lib/utils';
 import {
   markPaymentSuccess, parseTxnId, verifyEasebuzzPayment,
 } from '@/lib/sql/easebuzz';
@@ -33,7 +34,7 @@ async function handle(request, payload) {
   const verified = await verifyEasebuzzPayment(payload).catch((err) => ({ ok: false, reason: err.message }));
   if (!verified.ok) {
     console.error(`[easebuzz] success callback rejected for order ${saleId}: ${verified.reason}`);
-    const url = new URL('/cart-checkout', request.url);
+    const url = publicUrl('/cart-checkout', request);
     url.searchParams.set('payment', 'failed');
     return Response.redirect(url, 303);
   }
@@ -76,7 +77,7 @@ async function handle(request, payload) {
   }
 
   const target = guestId ? `/order/${guestId}` : `/order/${saleId ?? ''}`;
-  return Response.redirect(new URL(target, request.url), 303);
+  return Response.redirect(publicUrl(target, request), 303);
 }
 
 export async function POST(request) {

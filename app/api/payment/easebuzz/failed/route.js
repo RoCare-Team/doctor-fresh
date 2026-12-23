@@ -6,6 +6,7 @@
 // taken — matching easebuzz_failed() in Home.php.
 
 import { after } from 'next/server';
+import { publicUrl } from '@/lib/utils';
 import { markPaymentFailed, parseTxnId, verifyEasebuzzPayment } from '@/lib/sql/easebuzz';
 import { forwardPaymentStatus } from '@/lib/services/product-lead';
 
@@ -34,7 +35,7 @@ async function handle(request, payload) {
     console.error('[easebuzz] failure callback not verified:', verified.reason);
   }
 
-  const url = new URL('/cart-checkout', request.url);
+  const url = publicUrl('/cart-checkout', request);
   url.searchParams.set('payment', 'failed');
   return Response.redirect(url, 303);
 }
