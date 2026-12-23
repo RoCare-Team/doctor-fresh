@@ -24,9 +24,9 @@ export const BOTTLE = {
   // The MRP shown on this page, in place of the catalogue's. It must be the MRP
   // printed on the pack.
   mrp: 5000,
-  // TEMPORARY: the price charged for the bottle, in place of the catalogue's.
-  // Used on the page and at checkout. Set to null to go back to the catalogue price.
-  priceOverride: 1,
+  // A temporary price for the bottle, in place of the catalogue's, used on the
+  // page and at checkout (e.g. 1 for a test order). Null: the catalogue price.
+  priceOverride: null,
   // Cash on delivery for this bottle: a parcel charge added to the order, and an
   // advance paid online to confirm it. The rest is collected on delivery.
   codCharge: 200,
